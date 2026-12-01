@@ -19,7 +19,7 @@
     "login": "node index.js login",
     "login:device": "node index.js login --device-code",
     "auth-status": "node index.js auth-status",
-    "test": "node test/client.test.js"
+    "test": "node --test test/citation-urls.test.js && node test/client.test.js"
   },
   "keywords": [
     "openai",
