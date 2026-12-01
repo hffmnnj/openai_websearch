@@ -63,6 +63,23 @@ node index.js auth-status
 | `web_search` | `query` (required), `context_size` (`low`/`medium`/`high`), `model` | Text web search with real URLs |
 | `image_search` | `query` (required), `context_size`, `model` | Image search returning URLs + source pages |
 
+### Citation URL cleanup
+
+MCP tool output gets a narrow, final cleanup before it is returned:
+
+- Strips an unambiguous `http://` or `https://` query only if every pair is `utm_*` with a simple nonempty value, e.g. `https://example.com/docs?utm_source=openai` → `https://example.com/docs`. Encoded or ambiguous values stay intact.
+- Preserves the fragment, the original protocol/path, and all surrounding text and delimiters.
+- Covers Markdown link and image destinations, `<…>` angle links, and bare URLs delimited by whitespace or `|`.
+- Leaves mixed queries (`?utm_source=openai&gclid=…`), non-UTM queries, signed queries, non-HTTP(S) URLs, and prose that merely mentions `utm_source=…` byte-for-byte unchanged.
+
+This is not a general tracking-parameter remover, and it applies only to newly produced MCP tool text — library callers still receive the raw response text.
+
+Test it offline, with no login, network, or server launch:
+
+```bash
+node --test test/citation-urls.test.js
+```
+
 ---
 
 ## As a library (NPM package)

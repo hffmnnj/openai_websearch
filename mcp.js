@@ -5,16 +5,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { OpenAIWebSearch } from './lib/index.js';
-
-/**
- * Strip tracking params (utm_*) from URLs to cut token bloat.
- * e.g. https://x.com/path?utm_source=openai → https://x.com/path
- */
-function stripUtm(text) {
-  return text
-    .replace(/[?&]utm_[a-z0-9_]+=[^&\s)]*/gi, '')
-    .replace(/[?&]+$/g, '');
-}
+import { stripCitationTracking } from './lib/citation-urls.js';
 
 export function createMcpServer() {
   const server = new McpServer(
@@ -43,7 +34,7 @@ export function createMcpServer() {
         contextSize: context_size,
         model,
       });
-      return { content: [{ type: 'text', text: stripUtm(result.text || '') }] };
+      return { content: [{ type: 'text', text: stripCitationTracking(result.text || '') }] };
     },
   );
 
@@ -66,7 +57,7 @@ export function createMcpServer() {
         contextSize: context_size,
         model,
       });
-      return { content: [{ type: 'text', text: stripUtm(result.text || '') }] };
+      return { content: [{ type: 'text', text: stripCitationTracking(result.text || '') }] };
     },
   );
 
